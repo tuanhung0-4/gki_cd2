@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thông tin học phí sinh viên</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-blue: #0088cc;
+            --text-dark: #333333;
+            --text-muted: #666666;
+            --bg-light: #f5f7f9;
+            --input-bg: #f2f2f2;
+            --border-color: #e0e0e0;
+            --white: #ffffff;
+            --green: #4caf50;
+            --red: #f44336;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.5;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* Mobile Container Simulation */
+        .app-container {
+            width: 100%;
+            max-width: 450px;
+            min-height: 100vh;
+            background-color: var(--white);
+            position: relative;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-color);
+            gap: 15px;
+            position: sticky;
+            top: 0;
+            background: white;
+            z-index: 100;
+        }
+
+        .icon-btn {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .grid-icon {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2px;
+            width: 20px;
+            height: 20px;
+        }
+        .grid-block { width: 9px; height: 9px; }
+        .b1 { background: #f44336; }
+        .b2 { background: #4caf50; }
+        .b3 { background: #ffeb3b; }
+        .b4 { background: #2196f3; }
+
+        .header-title {
+            flex-grow: 1;
+            font-size: 16px;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .badge {
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            background: var(--red);
+            color: white;
+            font-size: 9px;
+            padding: 2px 4px;
+            border-radius: 10px;
+            min-width: 12px;
+            text-align: center;
+        }
+
+        .profile-icon {
+            width: 32px;
+            height: 32px;
+            background: #e0e0e0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* Main Content */
+        main {
+            padding: 16px;
+            flex-grow: 1;
+            overflow-y: auto;
+        }
+
+        h1.page-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #444;
+            margin-bottom: 16px;
+            text-transform: uppercase;
+        }
+
+        /* Summary Card */
+        .summary-card {
+            background: var(--white);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .label {
+            display: block;
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .editable-field {
+            background: var(--input-bg);
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-size: 18px;
+            font-weight: 500;
+            color: #444;
+            min-height: 24px;
+            outline: none;
+            transition: background 0.2s, box-shadow 0.2s;
+        }
+
+        .editable-field:focus {
+            background: #ececec;
+            box-shadow: inset 0 0 0 1px var(--primary-blue);
+        }
+
+        /* Sections */
+        section {
+            margin-top: 24px;
+        }
+
+        .section-header {
+            color: var(--primary-blue);
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+        }
+
+        /* Tables */
+        .table-wrapper {
+            overflow-x: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            margin-bottom: 16px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th {
+            background: #f8f9fa;
+            border-bottom: 1px solid var(--border-color);
+            border-right: 1px solid var(--border-color);
+            padding: 10px 8px;
+            text-align: center;
+            font-weight: 600;
+            color: #555;
+            text-transform: uppercase;
+            font-size: 11px;
+        }
+
+        td {
+            border-bottom: 1px solid var(--border-color);
+            border-right: 1px solid var(--border-color);
+            padding: 10px 8px;
+            text-align: right;
+            color: #444;
+        }
+
+        td:first-child {
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .sticky-col {
+            position: sticky;
+            left: 0;
+            background: white;
+            z-index: 1;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.05);
+        }
+
+        /* Bottom Nav */
+        footer {
+            height: 50px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            background: white;
+            position: sticky;
+            bottom: 0;
+        }
+
+        .nav-btn {
+            color: #555;
+            font-size: 20px;
+            cursor: pointer;
+        }
+        .nav-btn.disabled {
+            color: #ccc;
+        }
+
+        /* SVG Icons Simulation */
+        .svg-icon {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <header>
+        <div class="icon-btn">
+            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"></path></svg>
+        </div>
+        <div class="icon-btn">
+            <div class="grid-icon">
+                <div class="grid-block b1"></div>
+                <div class="grid-block b2"></div>
+                <div class="grid-block b3"></div>
+                <div class="grid-block b4"></div>
+            </div>
+        </div>
+        <div class="header-title">Giải pháp Phần mềm Qu...</div>
+        <div class="icon-btn">
+            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"></path></svg>
+            <span class="badge">0</span>
+        </div>
+        <div class="icon-btn">
+            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"></path></svg>
+            <span class="badge">0</span>
+        </div>
+        <div class="profile-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" fill="#1976d2"></path></svg>
+        </div>
+    </header>
+
+    <main>
+        <h1 class="page-title">THÔNG TIN HỌC PHÍ, LỆ PHÍ SINH VIÊN</h1>
+
+        <div class="summary-card">
+            <div class="form-group">
+                <label class="label">Tổng số tiền phải nộp:</label>
+                <div class="editable-field" contenteditable="true" data-type="currency">100,902,000</div>
+            </div>
+            <div class="form-group">
+                <label class="label">Tổng số tiền đã nộp:</label>
+                <div class="editable-field" contenteditable="true" data-type="currency">98,869,000</div>
+            </div>
+            <div class="form-group">
+                <label class="label">Tổng số tiền thừa/thiếu:</label>
+                <div class="editable-field" contenteditable="true" data-type="currency">12,133,000</div>
+            </div>
+        </div>
+
+        <section>
+            <div class="section-header">I. TỔNG HỢP CHUNG</div>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="min-width: 60px">PHẢI THU</th>
+                            <th style="min-width: 80px">SỐ TIỀN ĐÃ NỘP</th>
+                            <th style="min-width: 80px">SỐ TIỀN HOÀN TRẢ</th>
+                            <th style="min-width: 100px">SỐ TIỀN THIẾU/THỪA</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="editable-field" contenteditable="true" data-type="currency">1,000,000</td>
+                            <td class="editable-field" contenteditable="true" data-type="currency">200,000</td>
+                            <td class="editable-field" contenteditable="true" data-type="currency">0</td>
+                            <td class="editable-field" contenteditable="true" data-type="currency">0</td>
+                        </tr>
+                        <tr>
+                            <td class="editable-field" contenteditable="true" data-type="currency">10,000,000</td>
+                            <td class="editable-field" contenteditable="true" data-type="currency">150,000</td>
+                            <td class="editable-field" contenteditable="true" data-type="currency">0</td>
+                            <td class="editable-field" contenteditable="true" data-type="currency">0</td>
+                        </tr>
+                        <tr>
+                            <td class="editable-field" contenteditable="true" data-type="currency">85,463,000</td>
+                            <td class="editable-field" contenteditable="true" data-type="currency">97,605,000</td>
+                            <td class="editable-field" contenteditable="true" data-type="currency">100,000</td>
+                            <td class="editable-field" contenteditable="true" data-type="currency">12,133,000</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section>
+            <div class="section-header">II. CÁC KHOẢN PHẢI NỘP</div>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>STT</th>
+                            <th>HỌC KỲ</th>
+                            <th>NĂM HỌC</th>
+                            <th>ĐỢT</th>
+                            <th>KHOẢN THU</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1</td>
+                            <td contenteditable="true">2</td>
+                            <td contenteditable="true">2025-2026</td>
+                            <td contenteditable="true">1</td>
+                            <td contenteditable="true" style="text-align: left">Học phí</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="nav-btn">
+            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"></path></svg>
+        </div>
+        <div class="nav-btn disabled">
+            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"></path></svg>
+        </div>
+        <div class="nav-btn">
+            <svg class="svg-icon" style="width: 24px; height: 24px" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"></path></svg>
+        </div>
+        <div class="nav-btn">
+            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"></path></svg>
+        </div>
+    </footer>
+</div>
+
+<script>
+    // Auto-format currency on input
+    document.querySelectorAll('[data-type="currency"]').forEach(el => {
+        el.addEventListener('blur', function() {
+            let val = this.innerText.replace(/[^0-9]/g, '');
+            if (val) {
+                this.innerText = parseInt(val).toLocaleString('en-US');
+            }
+        });
+
+        // Prevent non-numeric input but allow navigation keys
+        el.addEventListener('keydown', function(e) {
+            const allowedKeys = ['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab', 'Enter'];
+            if (!/[0-9]/.test(e.key) && !allowedKeys.includes(e.key)) {
+                e.preventDefault();
+            }
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                this.blur();
+            }
+        });
+    });
+</script>
+
+</body>
+</html>
