@@ -19,12 +19,12 @@ class AppTheme {
     brightness: Brightness.light,
     scaffoldBackgroundColor: lightBg,
     primaryColor: lightAccent,
-    hintColor: lightText.withOpacity(0.5),
+    hintColor: lightText.withValues(alpha: 0.5),
     textTheme: GoogleFonts.outfitTextTheme(ThemeData.light().textTheme).copyWith(
       displayLarge: TextStyle(fontWeight: FontWeight.bold, fontSize: 32, color: lightText),
       titleLarge: TextStyle(fontWeight: FontWeight.bold, fontSize: 24, color: lightText),
       bodyMedium: TextStyle(color: lightText, fontSize: 16),
-      bodySmall: TextStyle(color: lightText.withOpacity(0.7), fontSize: 13),
+      bodySmall: TextStyle(color: lightText.withValues(alpha: 0.7), fontSize: 13),
     ),
     appBarTheme: const AppBarTheme(
       backgroundColor: Colors.transparent,
@@ -43,12 +43,12 @@ class AppTheme {
     brightness: Brightness.dark,
     scaffoldBackgroundColor: darkBg,
     primaryColor: darkAccent,
-    hintColor: darkText.withOpacity(0.5),
+    hintColor: darkText.withValues(alpha: 0.5),
     textTheme: GoogleFonts.outfitTextTheme(ThemeData.dark().textTheme).copyWith(
       displayLarge: TextStyle(fontWeight: FontWeight.bold, fontSize: 32, color: darkText),
       titleLarge: TextStyle(fontWeight: FontWeight.bold, fontSize: 24, color: darkText),
       bodyMedium: TextStyle(color: darkText, fontSize: 16),
-      bodySmall: TextStyle(color: darkText.withOpacity(0.7), fontSize: 13),
+      bodySmall: TextStyle(color: darkText.withValues(alpha: 0.7), fontSize: 13),
     ),
     appBarTheme: const AppBarTheme(
       backgroundColor: Colors.transparent,

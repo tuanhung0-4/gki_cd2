@@ -91,14 +91,14 @@ class WelcomeScreen extends StatelessWidget {
                             Text(
                               'MSSV: 20220213',
                               style: TextStyle(
-                                color: AppTheme.lightText.withOpacity(0.7),
+                                color: AppTheme.lightText.withValues(alpha: 0.7),
                                 fontSize: 13,
                               ),
                             ),
                             Text(
                               'Lớp: DCCNTT10.10.2',
                               style: TextStyle(
-                                color: AppTheme.lightText.withOpacity(0.7),
+                                color: AppTheme.lightText.withValues(alpha: 0.7),
                                 fontSize: 13,
                               ),
                             ),

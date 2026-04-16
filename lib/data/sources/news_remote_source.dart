@@ -61,18 +61,50 @@ class NewsRemoteSourceImpl implements NewsRemoteSource {
   ArticleModel _mapRssToArticle(Map<String, dynamic> item) {
     // RSS2JSON often puts the image in the thumbnail or description
     String imageUrl = item['thumbnail'] ?? '';
-    if (imageUrl.isEmpty && item['description'] != null) {
-      // Try to extract image from description if thumbnail is missing
-      final match = RegExp(r'<img src="(.*?)"').firstMatch(item['description']);
-      if (match != null) imageUrl = match.group(1) ?? '';
+    
+    // Check 'enclosure' if available (often contains images in RSS)
+    if (imageUrl.isEmpty && item['enclosure'] != null && item['enclosure']['link'] != null) {
+      imageUrl = item['enclosure']['link'];
     }
 
+    if (imageUrl.isEmpty && item['description'] != null) {
+      // Try to extract image from description if thumbnail is missing
+      // VnExpress uses <img src="..."> in description
+      final imgRegex = RegExp(r"""<img[^>]+src=["']?([^"'>\s]+)["']?""");
+      final match = imgRegex.firstMatch(item['description']);
+      if (match != null) {
+        imageUrl = match.group(1) ?? '';
+        // Decode HTML entities in URL if present
+        imageUrl = imageUrl.replaceAll('&amp;', '&');
+      }
+    }
+
+    // Also check for media:content tags commonly used in RSS feeds
+    if (imageUrl.isEmpty && item['content'] != null) {
+      final mediaRegex = RegExp(r"""<img[^>]+src=["']?([^"'>\s]+)["']?""");
+      final match = mediaRegex.firstMatch(item['content']);
+      if (match != null) {
+        imageUrl = match.group(1) ?? '';
+        imageUrl = imageUrl.replaceAll('&amp;', '&');
+      }
+    }
+
+    // Validate URL format - must start with http/https
+    if (imageUrl.isNotEmpty && !imageUrl.startsWith('http')) {
+      imageUrl = '';
+    }
+
+    // Use fallback image if URL is empty
+    final finalImageUrl = imageUrl.isNotEmpty 
+        ? imageUrl 
+        : 'https://images.unsplash.com/photo-1504711432869-efd597cdd0bf?auto=format&fit=crop&q=80&w=800';
+
     return ArticleModel(
-      id: item['guid'] ?? DateTime.now().millisecondsSinceEpoch.toString(),
+      id: item['guid'] ?? DateTime.now().millisecondsSinceEpoch.toString() + item['title'].hashCode.toString(),
       title: item['title'] ?? 'Không có tiêu đề',
       description: _stripHtml(item['description'] ?? 'Không có mô tả'),
       content: item['content'] ?? '',
-      imageUrl: imageUrl.isNotEmpty ? imageUrl : 'https://images.unsplash.com/photo-1504711432869-efd597cdd0bf?auto=format&fit=crop&q=80&w=800',
+      imageUrl: finalImageUrl,
       publishedAt: item['pubDate'] ?? DateTime.now().toIso8601String(),
       sourceName: 'VnExpress',
       url: item['link'] ?? item['guid'] ?? '',
@@ -80,7 +112,12 @@ class NewsRemoteSourceImpl implements NewsRemoteSource {
   }
 
   String _stripHtml(String htmlString) {
-    return htmlString.replaceAll(RegExp(r'<[^>]*>|&nbsp;'), ' ').trim();
+    if (htmlString.isEmpty) return '';
+    // Remove tags but also try to clean up the text from VnExpress RSS which usually starts with the image link
+    String cleanText = htmlString.replaceAll(RegExp(r'<[^>]*>|&nbsp;'), ' ');
+    // Remove multiple spaces
+    cleanText = cleanText.replaceAll(RegExp(r'\s+'), ' ').trim();
+    return cleanText;
   }
 
   List<ArticleModel> _generateMockData() {

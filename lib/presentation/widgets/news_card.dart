@@ -8,6 +8,7 @@ import '../providers/theme_provider.dart';
 import '../providers/news_provider.dart';
 import '../screens/detail_screen.dart';
 import 'glass_container.dart';
+import 'cached_image_widget.dart';
 
 class NewsCard extends StatelessWidget {
   final Article article;
@@ -33,36 +34,26 @@ class NewsCard extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Image container with flat style
-              Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.05),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(16),
-                  child: Image.network(
-                    (article.imageUrl.isNotEmpty)
-                        ? article.imageUrl
-                        : 'https://via.placeholder.com/100x100?text=No+Image',
-                    height: 100,
-                    width: 100,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Container(
-                      height: 100,
-                      width: 100,
-                      color: isDark ? Colors.white12 : Colors.black12,
-                      child: const Icon(Icons.broken_image),
-                    ),
-                  ),
-                ),
-              ),
+               // Image container with flat style
+               Container(
+                 decoration: BoxDecoration(
+                   borderRadius: BorderRadius.circular(16),
+                   boxShadow: [
+                     BoxShadow(
+                       color: Colors.black.withValues(alpha: 0.05),
+                       blurRadius: 10,
+                       offset: const Offset(0, 4),
+                     ),
+                   ],
+                 ),
+                 child: CachedImageWidget(
+                   imageUrl: article.imageUrl,
+                   height: 100,
+                   width: 100,
+                   fit: BoxFit.cover,
+                   borderRadius: BorderRadius.circular(16),
+                 ),
+               ),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(
@@ -74,7 +65,7 @@ class NewsCard extends StatelessWidget {
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                             decoration: BoxDecoration(
-                              color: AppTheme.lightHighlight.withOpacity(0.1),
+                              color: AppTheme.lightHighlight.withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(

@@ -34,10 +34,10 @@ class GlassContainer extends StatelessWidget {
         child: Container(
           padding: padding,
           decoration: BoxDecoration(
-            color: glassColor.withOpacity(opacity),
+            color: glassColor.withValues(alpha: opacity),
             borderRadius: BorderRadius.circular(borderRadius),
             border: Border.all(
-              color: glassColor.withOpacity(0.1),
+              color: glassColor.withValues(alpha: 0.1),
               width: 1.5,
             ),
           ),

@@ -4,6 +4,7 @@ import '../../domain/entities/article.dart';
 import '../providers/news_provider.dart';
 import '../providers/theme_provider.dart';
 import '../widgets/glass_container.dart';
+import '../widgets/cached_image_widget.dart';
 import 'package:intl/intl.dart';
 
 class DetailScreen extends StatelessWidget {
@@ -59,16 +60,12 @@ class DetailScreen extends StatelessWidget {
               background: Stack(
                 fit: StackFit.expand,
                 children: [
-                   Image.network(
-                     (article.imageUrl.isNotEmpty)
-                         ? article.imageUrl
-                         : 'https://via.placeholder.com/600x400?text=No+Image',
-                     fit: BoxFit.cover,
-                     errorBuilder: (_, __, ___) => Container(
-                       color: isDark ? Colors.white12 : Colors.black12,
-                       child: const Icon(Icons.broken_image, size: 80),
-                     ),
-                   ),
+                  CachedImageWidget(
+                    imageUrl: article.imageUrl,
+                    height: 400,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                  ),
                   DecoratedBox(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
@@ -76,7 +73,7 @@ class DetailScreen extends StatelessWidget {
                         end: Alignment.bottomCenter,
                         colors: [
                           Colors.transparent,
-                          isDark ? Colors.black.withOpacity(0.7) : Colors.white.withOpacity(0.7),
+                          isDark ? Colors.black.withValues(alpha: 0.7) : Colors.white.withValues(alpha: 0.7),
                         ],
                       ),
                     ),
@@ -91,66 +88,152 @@ class DetailScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // Source badge with enhanced styling
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     decoration: BoxDecoration(
-                      color: Colors.pinkAccent.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: Colors.pinkAccent.withOpacity(0.3)),
-                    ),
-                    child: Text(
-                      article.sourceName.toUpperCase(),
-                      style: const TextStyle(
-                        color: Colors.pinkAccent,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 10,
-                        letterSpacing: 1.2,
+                      gradient: LinearGradient(
+                        colors: [
+                          Colors.pinkAccent.withValues(alpha: 0.2),
+                          Colors.pinkAccent.withValues(alpha: 0.05),
+                        ],
                       ),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: Colors.pinkAccent.withValues(alpha: 0.4)),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            color: Colors.pinkAccent,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          article.sourceName.toUpperCase(),
+                          style: const TextStyle(
+                            color: Colors.pinkAccent,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 11,
+                            letterSpacing: 1.2,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 20),
+                  // Title with better typography
                   Text(
                     article.title,
                     style: TextStyle(
                       color: isDark ? Colors.white : Colors.black,
-                      fontSize: 28,
-                      fontWeight: FontWeight.bold,
+                      fontSize: 32,
+                      fontWeight: FontWeight.w900,
                       height: 1.2,
+                      letterSpacing: -0.5,
                     ),
                   ),
-                  const SizedBox(height: 16),
-                  Row(
-                    children: [
-                      Icon(Icons.calendar_today_rounded, size: 14, color: isDark ? Colors.white54 : Colors.black54),
-                      const SizedBox(width: 8),
-                      Text(
-                        DateFormat('MMMM dd, yyyy').format(DateTime.parse(article.publishedAt)),
-                        style: TextStyle(color: isDark ? Colors.white54 : Colors.black54, fontSize: 13),
-                      ),
-                    ],
+                  const SizedBox(height: 20),
+                  // Metadata section
+                  Container(
+                    padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 0),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.05),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.calendar_today_rounded,
+                                size: 14,
+                                color: isDark ? Colors.white54 : Colors.black54,
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                DateFormat('MMM dd, yyyy').format(DateTime.parse(article.publishedAt)),
+                                style: TextStyle(
+                                  color: isDark ? Colors.white54 : Colors.black54,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.05),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.access_time_rounded,
+                                size: 14,
+                                color: isDark ? Colors.white54 : Colors.black54,
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                'Đọc: 5 phút',
+                                style: TextStyle(
+                                  color: isDark ? Colors.white54 : Colors.black54,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 24),
-                  Divider(color: isDark ? Colors.white12 : Colors.black12),
+                  Divider(
+                    color: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.1),
+                    thickness: 1,
+                  ),
                   const SizedBox(height: 24),
+                  // Content with better readability
                   Text(
                     article.content.isNotEmpty ? article.content : article.description,
                     style: TextStyle(
-                      color: isDark ? Colors.white.withOpacity(0.9) : Colors.black.withOpacity(0.9),
+                      color: isDark ? Colors.white.withValues(alpha: 0.95) : Colors.black.withValues(alpha: 0.95),
                       fontSize: 18,
-                      height: 1.6,
-                      letterSpacing: 0.2,
+                      height: 1.8,
+                      letterSpacing: 0.3,
+                      fontWeight: FontWeight.w400,
                     ),
                   ),
                   // Add more filler content if needed to demonstrate scrollability
                   if (article.content.length < 200) ...[
-                    const SizedBox(height: 20),
-                    Text(
-                      "Chi tiết bổ sung:\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
-                      style: TextStyle(
-                        color: isDark ? Colors.white.withOpacity(0.6) : Colors.black.withOpacity(0.6),
-                        fontSize: 16,
-                        height: 1.6,
-                        fontStyle: FontStyle.italic,
+                    const SizedBox(height: 28),
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.03),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.05),
+                        ),
+                      ),
+                      child: Text(
+                        "Chi tiết bổ sung:\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+                        style: TextStyle(
+                          color: isDark ? Colors.white.withValues(alpha: 0.7) : Colors.black.withValues(alpha: 0.7),
+                          fontSize: 16,
+                          height: 1.7,
+                          fontStyle: FontStyle.italic,
+                        ),
                       ),
                     ),
                   ],
